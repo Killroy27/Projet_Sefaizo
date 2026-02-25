@@ -49,10 +49,21 @@ def create_business(
     db: Session = Depends(get_db),
     current_user: User = Depends(require_pro)
 ) -> Any:
-    # Check if PRO already has a business
+    # If the user already has a business, update it instead of throwing an error
     existing = db.query(Business).filter(Business.owner_user_id == current_user.id).first()
     if existing:
-        raise HTTPException(status_code=400, detail="User already has a business")
+        existing.name               = data.name
+        existing.description        = data.description
+        existing.primary_commune_id = data.primary_commune_id
+        existing.address_text       = data.address_text
+        existing.phone              = data.phone
+        existing.is_salon           = data.is_salon
+        existing.is_home_service    = data.is_home_service
+        db.commit()
+        db.refresh(existing)
+        setattr(existing, 'services_count', 0)
+        setattr(existing, 'bookings_count', 0)
+        return existing
 
     business = Business(
         owner_user_id=current_user.id,
@@ -124,8 +135,6 @@ def create_service(
     current_user: User = Depends(require_pro)
 ) -> Any:
     business = get_pro_business(db, current_user.id)
-    if data.business_id != business.id:
-        raise HTTPException(status_code=403, detail="You do not own this business")
         
     category = db.query(Category).filter(Category.id == data.category_id).first()
     if not category:
@@ -215,8 +224,6 @@ def set_home_service_fees(
     current_user: User = Depends(require_pro)
 ) -> Any:
     business = get_pro_business(db, current_user.id)
-    if data.business_id != business.id:
-        raise HTTPException(status_code=403, detail="You do not own this business")
         
     for fee_in in data.fees:
         existing = db.query(BusinessCommuneFee).filter(
@@ -267,8 +274,6 @@ def set_business_hours(
     current_user: User = Depends(require_pro)
 ) -> Any:
     business = get_pro_business(db, current_user.id)
-    if data.business_id != business.id:
-        raise HTTPException(status_code=403, detail="You do not own this business")
         
     for hour_in in data.hours:
         existing = db.query(BusinessHour).filter(

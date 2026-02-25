@@ -144,12 +144,12 @@ export default function ProBusinessPage() {
                 savedBusiness = await api.createProBusiness(token, payload);
             }
 
-            // Save hours via api.ts
+            // Sauvegarde des horaires — noms de champs conformes au schéma HourItemPro
             const hoursPayload = hours.map((h, i) => ({
                 day_of_week: i,
-                is_open: h.enabled,
-                open_time: h.start_time,
-                close_time: h.end_time,
+                start_time: h.start_time,  // ex. "08:00"
+                end_time: h.end_time,       // ex. "19:00"
+                is_closed: !h.enabled,      // is_closed = NOT is_open
             }));
             await api.updateProHours(token, hoursPayload);
 

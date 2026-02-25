@@ -81,7 +81,8 @@ export default function ProDomicilePage() {
                 .filter((r) => r.is_served)
                 .map((r) => ({
                     commune_id: r.commune_id,
-                    travel_fee: parseInt(r.travel_fee_amount || "0"),
+                    travel_fee_amount: parseInt(r.travel_fee_amount || "0"),  // ← nom exact attendu par FeeItemPro
+                    is_served: true,
                 }));
 
             await api.updateProFees(token, fees);

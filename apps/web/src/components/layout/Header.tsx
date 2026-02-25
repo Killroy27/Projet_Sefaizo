@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { auth } from "@/lib/auth";
+import { AuthUser } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
@@ -29,10 +30,11 @@ import {
     LogOut,
     Briefcase,
 } from "lucide-react";
+import { NotificationBell } from "./NotificationBell";
 
 export function Header() {
     const pathname = usePathname();
-    const [user, setUser] = useState<{ id: string; email: string; full_name: string } | null>(null);
+    const [user, setUser] = useState<AuthUser | null>(null);
     const [isVisible, setIsVisible] = useState(true);
     const [lastScrollY, setLastScrollY] = useState(0);
     const [mobileOpen, setMobileOpen] = useState(false);
@@ -72,8 +74,12 @@ export function Header() {
         { href: "/register?role=PRO", label: "Devenir partenaire", icon: Briefcase },
     ];
 
-    const userInitials = user?.full_name
-        ? user.full_name
+    const displayName = user
+        ? `${user.first_name ?? ""} ${user.last_name ?? ""}`.trim() || user.email
+        : "";
+
+    const userInitials = displayName
+        ? displayName
             .split(" ")
             .map((n) => n[0])
             .join("")
@@ -119,52 +125,55 @@ export function Header() {
                 {/* ======== Desktop Right Zone ======== */}
                 <div className="hidden md:flex items-center gap-3">
                     {user ? (
-                        /* ---- Authenticated: Avatar Dropdown ---- */
-                        <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                                <Button
-                                    variant="ghost"
-                                    className="relative h-9 w-9 rounded-full"
-                                >
-                                    <Avatar className="h-9 w-9">
-                                        <AvatarFallback className="bg-gray-900 text-white text-xs font-medium">
-                                            {userInitials}
-                                        </AvatarFallback>
-                                    </Avatar>
-                                </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end" className="w-56">
-                                <div className="px-3 py-2">
-                                    <p className="text-sm font-medium text-gray-900">
-                                        {user.full_name}
-                                    </p>
-                                    <p className="text-xs text-gray-500 truncate">
-                                        {user.email}
-                                    </p>
-                                </div>
-                                <DropdownMenuSeparator />
-                                <DropdownMenuItem asChild>
-                                    <Link href="/client/bookings" className="cursor-pointer">
-                                        <CalendarDays className="mr-2 h-4 w-4" />
-                                        Mes réservations
-                                    </Link>
-                                </DropdownMenuItem>
-                                <DropdownMenuItem asChild>
-                                    <Link href="/client/profile" className="cursor-pointer">
-                                        <User className="mr-2 h-4 w-4" />
-                                        Mon profil
-                                    </Link>
-                                </DropdownMenuItem>
-                                <DropdownMenuSeparator />
-                                <DropdownMenuItem
-                                    onClick={handleLogout}
-                                    className="cursor-pointer text-red-600 focus:text-red-600"
-                                >
-                                    <LogOut className="mr-2 h-4 w-4" />
-                                    Déconnexion
-                                </DropdownMenuItem>
-                            </DropdownMenuContent>
-                        </DropdownMenu>
+                        /* ---- Authenticated: Bell (CLIENT only) + Avatar Dropdown ---- */
+                        <>
+                            {user.role === "CLIENT" && <NotificationBell />}
+                            <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                    <Button
+                                        variant="ghost"
+                                        className="relative h-9 w-9 rounded-full"
+                                    >
+                                        <Avatar className="h-9 w-9">
+                                            <AvatarFallback className="bg-gray-900 text-white text-xs font-medium">
+                                                {userInitials}
+                                            </AvatarFallback>
+                                        </Avatar>
+                                    </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent align="end" className="w-56">
+                                    <div className="px-3 py-2">
+                                        <p className="text-sm font-medium text-gray-900">
+                                            {displayName}
+                                        </p>
+                                        <p className="text-xs text-gray-500 truncate">
+                                            {user.email}
+                                        </p>
+                                    </div>
+                                    <DropdownMenuSeparator />
+                                    <DropdownMenuItem asChild>
+                                        <Link href="/client/bookings" className="cursor-pointer">
+                                            <CalendarDays className="mr-2 h-4 w-4" />
+                                            Mes réservations
+                                        </Link>
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem asChild>
+                                        <Link href="/client/profile" className="cursor-pointer">
+                                            <User className="mr-2 h-4 w-4" />
+                                            Mon profil
+                                        </Link>
+                                    </DropdownMenuItem>
+                                    <DropdownMenuSeparator />
+                                    <DropdownMenuItem
+                                        onClick={handleLogout}
+                                        className="cursor-pointer text-red-600 focus:text-red-600"
+                                    >
+                                        <LogOut className="mr-2 h-4 w-4" />
+                                        Déconnexion
+                                    </DropdownMenuItem>
+                                </DropdownMenuContent>
+                            </DropdownMenu>
+                        </>
                     ) : (
                         /* ---- Not Authenticated ---- */
                         <>
@@ -208,12 +217,13 @@ export function Header() {
                                             {userInitials}
                                         </AvatarFallback>
                                     </Avatar>
-                                    <div>
+                                    <div className="flex-1 min-w-0">
                                         <p className="text-sm font-medium text-gray-900">
-                                            {user.full_name}
+                                            {displayName}
                                         </p>
                                         <p className="text-xs text-gray-500">{user.email}</p>
                                     </div>
+                                    {user.role === "CLIENT" && <NotificationBell />}
                                 </div>
                             )}
 

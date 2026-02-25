@@ -46,7 +46,6 @@ class BusinessProResponse(BaseModel):
 # Service Schemas
 # -----------------
 class ServiceCreatePro(BaseModel):
-    business_id: UUID
     category_id: int
     name: str = Field(..., max_length=200)
     description: Optional[str] = None
@@ -84,7 +83,6 @@ class FeeItemPro(BaseModel):
     is_served: bool = True
 
 class HomeServiceFeesBatchPro(BaseModel):
-    business_id: UUID
     fees: List[FeeItemPro]
 
 class FeeResponsePro(BaseModel):
@@ -107,7 +105,6 @@ class HourItemPro(BaseModel):
     is_closed: bool = False
 
 class BusinessHoursBatchPro(BaseModel):
-    business_id: UUID
     hours: List[HourItemPro]
 
 class HourResponsePro(BaseModel):

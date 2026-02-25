@@ -33,14 +33,15 @@ function LoginForm() {
             localStorage.setItem(AUTH_TOKEN_KEY, res.access_token);
             localStorage.setItem(USER_INFO_KEY, JSON.stringify(res.user));
 
-            // Redirect based on role
+            // Redirection selon le rôle — window.location force un rechargement
+            // complet pour que le Header relise localStorage et affiche l'utilisateur.
             const role = res.user?.role;
             if (role === "ADMIN") {
-                router.push("/admin");
+                window.location.href = "/admin";
             } else if (role === "PRO") {
-                router.push("/pro/dashboard");
+                window.location.href = "/pro/dashboard";
             } else {
-                router.push(redirectUrl === "/" ? "/" : redirectUrl);
+                window.location.href = redirectUrl === "/" ? "/" : redirectUrl;
             }
         } catch {
             setError("Email ou mot de passe incorrect.");

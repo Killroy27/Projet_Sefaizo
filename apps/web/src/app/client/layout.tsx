@@ -4,12 +4,13 @@ import { useEffect, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { auth } from "@/lib/auth";
 import Link from "next/link";
-import { LayoutDashboard, Calendar, User, Loader2 } from "lucide-react";
+import { LayoutDashboard, Calendar, User, Heart, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const NAV_ITEMS = [
     { label: "Tableau de bord", href: "/client/dashboard", icon: LayoutDashboard },
     { label: "Mes réservations", href: "/client/bookings", icon: Calendar },
+    { label: "Mes favoris", href: "/client/favorites", icon: Heart },
     { label: "Mon profil", href: "/client/profile", icon: User },
 ];
 

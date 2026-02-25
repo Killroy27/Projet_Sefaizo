@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { formatFCFA } from "@/lib/utils/currency";
-import { format, isToday, isThisWeek } from "date-fns";
+import { format, isToday, isThisWeek, startOfDay } from "date-fns";
 import { fr } from "date-fns/locale";
 import {
     Loader2, Store, Scissors, Clock, Home, Building2,
@@ -32,7 +32,7 @@ export default function ProDashboardPage() {
 
                 if (biz) {
                     // Fetch bookings for dashboard stats
-                    const todayStr = new Date().toISOString();
+                    const todayStr = format(startOfDay(new Date()), "yyyy-MM-dd");
                     const bks = await api.getProBookings(token, todayStr, 5);
                     setBookings(bks);
                 }

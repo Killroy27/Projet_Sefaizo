@@ -1,30 +1,104 @@
 "use client";
 
-import { Suspense } from "react";
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { api } from "@/lib/api";
 import { AUTH_TOKEN_KEY, USER_INFO_KEY } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
+import {
+    Card,
+    CardContent,
+    CardHeader,
+    CardTitle,
+    CardDescription,
+    CardFooter,
+} from "@/components/ui/card";
 import Link from "next/link";
-import { Loader2 } from "lucide-react";
+import { Loader2, User, Store, Info } from "lucide-react";
+import { cn } from "@/lib/utils";
 
+/* ═══════════════════════════════════════════════════════
+   Role selector card
+   ═══════════════════════════════════════════════════════ */
+function RoleCard({
+    role,
+    selectedRole,
+    onSelect,
+}: {
+    role: "CLIENT" | "PRO";
+    selectedRole: "CLIENT" | "PRO";
+    onSelect: (r: "CLIENT" | "PRO") => void;
+}) {
+    const isSelected = role === selectedRole;
+
+    const config = {
+        CLIENT: {
+            icon: User,
+            title: "Client",
+            description: "Je cherche un professionnel",
+        },
+        PRO: {
+            icon: Store,
+            title: "Professionnel",
+            description: "Je propose mes services",
+        },
+    }[role];
+
+    const Icon = config.icon;
+
+    return (
+        <button
+            type="button"
+            onClick={() => onSelect(role)}
+            className={cn(
+                "flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-all duration-200 cursor-pointer w-full text-center hover:border-gray-300",
+                isSelected
+                    ? "border-gray-900 bg-gray-50 shadow-sm"
+                    : "border-gray-200 bg-white"
+            )}
+        >
+            <div
+                className={cn(
+                    "w-10 h-10 rounded-xl flex items-center justify-center transition-colors",
+                    isSelected ? "bg-gray-900 text-white" : "bg-gray-100 text-gray-500"
+                )}
+            >
+                <Icon className="w-5 h-5" />
+            </div>
+            <div>
+                <p className={cn("font-semibold text-sm", isSelected ? "text-gray-900" : "text-gray-600")}>
+                    {config.title}
+                </p>
+                <p className="text-xs text-gray-400 mt-0.5">{config.description}</p>
+            </div>
+            {isSelected && (
+                <span className="w-2 h-2 rounded-full bg-gray-900 absolute" />
+            )}
+        </button>
+    );
+}
+
+/* ═══════════════════════════════════════════════════════
+   Form
+   ═══════════════════════════════════════════════════════ */
 function RegisterForm() {
     const router = useRouter();
     const searchParams = useSearchParams();
+
+    // Read ?role= from URL (defaults to CLIENT)
+    const urlRole = searchParams.get("role")?.toUpperCase();
+    const initialRole = urlRole === "PRO" ? "PRO" : "CLIENT";
     const redirectUrl = searchParams.get("redirect") || "/";
 
+    const [role, setRole] = useState<"CLIENT" | "PRO">(initialRole as "CLIENT" | "PRO");
     const [formData, setFormData] = useState({
         first_name: "",
         last_name: "",
         email: "",
         phone: "",
         password: "",
-        role: "CLIENT" as "CLIENT" | "PRO",
     });
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
@@ -39,55 +113,68 @@ function RegisterForm() {
         setError("");
 
         try {
-            await api.register(formData);
+            await api.register({ ...formData, role });
             const res = await api.login(formData.email, formData.password);
             localStorage.setItem(AUTH_TOKEN_KEY, res.access_token);
             localStorage.setItem(USER_INFO_KEY, JSON.stringify(res.user));
 
-            // Redirect based on role after registration
-            if (formData.role === "PRO") {
-                router.push("/pro/dashboard");
+            // Redirection selon le rôle — window.location force un rechargement complet
+            if (role === "PRO") {
+                window.location.href = "/pro/dashboard";
             } else {
-                router.push(redirectUrl === "/" ? "/" : redirectUrl);
+                window.location.href = redirectUrl === "/" ? "/" : redirectUrl;
             }
         } catch (err: unknown) {
-            setError(err instanceof Error ? err.message : "Une erreur est survenue lors de l'inscription.");
+            setError(
+                err instanceof Error
+                    ? err.message
+                    : "Une erreur est survenue lors de l'inscription."
+            );
         } finally {
             setLoading(false);
         }
     };
 
     return (
-        <div className="flex items-center justify-center min-h-[80vh] bg-gray-50 px-4 py-8">
-            <Card className="w-full max-w-md shadow-sm">
-                <CardHeader className="space-y-1">
-                    <CardTitle className="text-2xl font-bold text-center text-gray-900">Créer un compte</CardTitle>
-                    <CardDescription className="text-center">
-                        Rejoignez SEFAIZO pour réserver vos soins
+        <div className="flex items-center justify-center min-h-[80vh] bg-gray-50 px-4 py-10">
+            <Card className="w-full max-w-md shadow-sm border-gray-100">
+                <CardHeader className="space-y-1 text-center">
+                    <CardTitle className="text-2xl font-bold text-gray-900">
+                        Créer un compte
+                    </CardTitle>
+                    <CardDescription>
+                        Rejoignez SEFAIZO en quelques secondes
                     </CardDescription>
                 </CardHeader>
+
                 <CardContent>
-                    <form onSubmit={handleRegister} className="space-y-4">
-                        {/* Role selector */}
+                    <form onSubmit={handleRegister} className="space-y-5">
+
+                        {/* ── Role selector ── */}
                         <div className="space-y-2">
-                            <Label>Je suis…</Label>
-                            <Select
-                                value={formData.role}
-                                onValueChange={(v) => setFormData({ ...formData, role: v as "CLIENT" | "PRO" })}
-                            >
-                                <SelectTrigger className="w-full">
-                                    <SelectValue placeholder="Choisir un rôle" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="CLIENT">👤 Client — je cherche un prestataire</SelectItem>
-                                    <SelectItem value="PRO">✂️ Professionnel — je propose des services</SelectItem>
-                                </SelectContent>
-                            </Select>
+                            <Label className="text-sm font-medium text-gray-700">
+                                Je suis…
+                            </Label>
+                            <div className="grid grid-cols-2 gap-3 relative">
+                                <RoleCard role="CLIENT" selectedRole={role} onSelect={setRole} />
+                                <RoleCard role="PRO" selectedRole={role} onSelect={setRole} />
+                            </div>
                         </div>
 
-                        {/* Name row */}
+                        {/* ── PRO info banner ── */}
+                        {role === "PRO" && (
+                            <div className="flex items-start gap-2.5 p-3 bg-blue-50 rounded-xl text-sm text-blue-700 border border-blue-100">
+                                <Info className="w-4 h-4 mt-0.5 shrink-0 text-blue-500" />
+                                <p>
+                                    Après inscription, vous pourrez configurer votre salon depuis
+                                    votre <strong>tableau de bord Pro</strong>.
+                                </p>
+                            </div>
+                        )}
+
+                        {/* ── Name ── */}
                         <div className="grid grid-cols-2 gap-3">
-                            <div className="space-y-2">
+                            <div className="space-y-1.5">
                                 <Label htmlFor="first_name">Prénom</Label>
                                 <Input
                                     id="first_name"
@@ -97,7 +184,7 @@ function RegisterForm() {
                                     required
                                 />
                             </div>
-                            <div className="space-y-2">
+                            <div className="space-y-1.5">
                                 <Label htmlFor="last_name">Nom</Label>
                                 <Input
                                     id="last_name"
@@ -109,7 +196,8 @@ function RegisterForm() {
                             </div>
                         </div>
 
-                        <div className="space-y-2">
+                        {/* ── Email ── */}
+                        <div className="space-y-1.5">
                             <Label htmlFor="email">Email</Label>
                             <Input
                                 id="email"
@@ -120,7 +208,9 @@ function RegisterForm() {
                                 required
                             />
                         </div>
-                        <div className="space-y-2">
+
+                        {/* ── Phone ── */}
+                        <div className="space-y-1.5">
                             <Label htmlFor="phone">Téléphone</Label>
                             <Input
                                 id="phone"
@@ -130,11 +220,14 @@ function RegisterForm() {
                                 required
                             />
                         </div>
-                        <div className="space-y-2">
+
+                        {/* ── Password ── */}
+                        <div className="space-y-1.5">
                             <Label htmlFor="password">Mot de passe</Label>
                             <Input
                                 id="password"
                                 type="password"
+                                placeholder="6 caractères minimum"
                                 value={formData.password}
                                 onChange={handleChange}
                                 required
@@ -142,16 +235,31 @@ function RegisterForm() {
                             />
                         </div>
 
-                        {error && <p className="text-sm text-red-500 font-medium">{error}</p>}
+                        {/* ── Error ── */}
+                        {error && (
+                            <p className="text-sm text-red-500 font-medium bg-red-50 rounded-lg px-3 py-2">
+                                {error}
+                            </p>
+                        )}
 
-                        <Button type="submit" className="w-full bg-gray-900 hover:bg-gray-800" disabled={loading}>
-                            {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : "S'inscrire"}
+                        {/* ── Submit ── */}
+                        <Button
+                            type="submit"
+                            className="w-full bg-gray-900 hover:bg-gray-800 gap-2"
+                            disabled={loading}
+                        >
+                            {loading && <Loader2 className="h-4 w-4 animate-spin" />}
+                            {loading ? "Inscription…" : "Créer mon compte"}
                         </Button>
                     </form>
                 </CardContent>
-                <CardFooter className="flex justify-center text-sm text-gray-500">
-                    Déjà un compte ?
-                    <Link href={`/login?redirect=${encodeURIComponent(redirectUrl)}`} className="ml-1 text-gray-900 hover:underline font-medium">
+
+                <CardFooter className="flex justify-center text-sm text-gray-500 pt-0">
+                    Déjà un compte ?&nbsp;
+                    <Link
+                        href={`/login?redirect=${encodeURIComponent(redirectUrl)}`}
+                        className="text-gray-900 hover:underline font-medium"
+                    >
                         Se connecter
                     </Link>
                 </CardFooter>
@@ -160,13 +268,18 @@ function RegisterForm() {
     );
 }
 
+/* ═══════════════════════════════════════════════════════
+   Page export (Suspense for useSearchParams)
+   ═══════════════════════════════════════════════════════ */
 export default function RegisterPage() {
     return (
-        <Suspense fallback={
-            <div className="flex h-[80vh] items-center justify-center">
-                <Loader2 className="w-6 h-6 animate-spin text-gray-400" />
-            </div>
-        }>
+        <Suspense
+            fallback={
+                <div className="flex h-[80vh] items-center justify-center">
+                    <Loader2 className="w-6 h-6 animate-spin text-gray-400" />
+                </div>
+            }
+        >
             <RegisterForm />
         </Suspense>
     );

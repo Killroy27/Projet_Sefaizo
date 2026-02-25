@@ -93,26 +93,28 @@ export default function ProBookingsPage() {
         const token = auth.getToken();
         if (!token) { setLoading(false); return; }
 
-        // Build date params from tab
-        let dateFrom: string | undefined;
-        let dateTo: string | undefined;
+        // Calcul des dates selon l'onglet sélectionné
+        let fromDate: string | undefined;
+        let toDate: string | undefined;
         if (tab === "today") {
-            dateFrom = dateTo = format(new Date(), "yyyy-MM-dd");
+            fromDate = toDate = format(new Date(), "yyyy-MM-dd");
         } else if (tab === "week") {
             const now = new Date();
             const mon = new Date(now);
             mon.setDate(now.getDate() - ((now.getDay() + 6) % 7));
             const sun = new Date(mon);
             sun.setDate(mon.getDate() + 6);
-            dateFrom = format(mon, "yyyy-MM-dd");
-            dateTo = format(sun, "yyyy-MM-dd");
+            fromDate = format(mon, "yyyy-MM-dd");
+            toDate = format(sun, "yyyy-MM-dd");
         } else {
-            dateFrom = dateFrom || undefined;
-            dateTo = dateTo || undefined;
+            fromDate = dateFrom || undefined;
+            toDate = dateTo || undefined;
         }
 
+        const activeStatus = statusFilter !== "ALL" ? statusFilter : undefined;
+
         try {
-            const data = await api.getProBookings(token, dateFrom, PAGE_SIZE);
+            const data = await api.getProBookings(token, fromDate, PAGE_SIZE, toDate, activeStatus);
             setBookings(data);
             setTotal(data.length < PAGE_SIZE && page === 1 ? data.length : page * PAGE_SIZE);
         } catch {

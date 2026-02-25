@@ -56,6 +56,7 @@ export interface BusinessCard {
     cover_image_url?: string;
     avatar_url?: string;
     rating?: number;
+    average_rating?: number | null;  // from reviews
     review_count?: number;
     min_price?: number;
     starting_price?: number;
@@ -194,14 +195,15 @@ export type ProServiceUpdate = Partial<ProServiceCreate>;
 
 export interface ProHomeFee {
     commune_id: number;
-    travel_fee: number;
+    travel_fee_amount: number;  // nom exact attendu par FeeItemPro
+    is_served?: boolean;
 }
 
 export interface ProBusinessHour {
-    day_of_week: number; // 0=Monday … 6=Sunday
-    is_open: boolean;
-    open_time?: string;  // "HH:MM"
-    close_time?: string;
+    day_of_week: number; // 0=Lundi … 6=Dimanche
+    start_time: string;  // "HH:MM" — correspond au schéma HourItemPro
+    end_time: string;    // "HH:MM"
+    is_closed: boolean;  // is_closed = !is_open
 }
 
 // -----------------------------------
@@ -253,4 +255,40 @@ export interface AdminListResponse<T> {
     page: number;
     limit: number;
     items: T[];
+}
+
+// -----------------------------------
+// Reviews
+// -----------------------------------
+export interface Review {
+    id: string;
+    booking_id: string;
+    client_name?: string;
+    rating: number;
+    comment?: string;
+    created_at: string;
+}
+
+export interface RatingSummary {
+    average_rating: number | null;
+    review_count: number;
+}
+
+export interface ReviewsResponse {
+    data: Review[];
+    total: number;
+    page: number;
+    pages: number;
+}
+
+// -----------------------------------
+// Notifications
+// -----------------------------------
+export interface Notification {
+    id: string;
+    type: "CONFIRMED" | "CANCELLED" | "REMINDER";
+    message: string;
+    booking_id: string;
+    created_at: string;
+    read: boolean;
 }

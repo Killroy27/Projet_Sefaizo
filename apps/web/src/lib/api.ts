@@ -1,7 +1,19 @@
-import { BusinessCard, BusinessDetail, Category, Commune, SearchResponse, Service, AuthResponse, AvailabilitySlot, AvailabilityResponse, BookingRequest, Booking, ProBusiness, ProBooking, ProService, ProBusinessCreate, ProBusinessUpdate, ProServiceCreate, ProServiceUpdate, ProHomeFee, ProBusinessHour, AdminStats, AdminBusiness, AdminBooking, AdminUser, AdminListResponse } from "./types";
+import { BusinessCard, BusinessDetail, Category, Commune, SearchResponse, Service, AuthResponse, AvailabilitySlot, AvailabilityResponse, BookingRequest, Booking, ProBusiness, ProBooking, ProService, ProBusinessCreate, ProBusinessUpdate, ProServiceCreate, ProServiceUpdate, ProHomeFee, ProBusinessHour, AdminStats, AdminBusiness, AdminBooking, AdminUser, AdminListResponse, Review, RatingSummary, ReviewsResponse } from "./types";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8013";
 const BASE_URL = `${API_URL}/api/v1/public`;
+
+/** Safely convert a FastAPI `detail` field to a human-readable string.
+ *  detail can be: string | { msg: string }[] | object
+ */
+function detailMsg(detail: unknown, fallback = "Une erreur est survenue"): string {
+    if (!detail) return fallback;
+    if (typeof detail === "string") return detail;
+    if (Array.isArray(detail)) {
+        return detail.map((e: { msg?: string; message?: string }) => e?.msg || e?.message || JSON.stringify(e)).join(", ");
+    }
+    return JSON.stringify(detail);
+}
 
 async function fetchAPI<T>(endpoint: string): Promise<T> {
     const url = `${BASE_URL}${endpoint}`;
@@ -46,6 +58,14 @@ export const api = {
 
     getBusinessById: (id: string) => fetchAPI<BusinessDetail>(`/businesses/${id}`),
     getBusinessServices: (id: string) => fetchAPI<Service[]>(`/businesses/${id}/services`),
+
+    getBusinessReviews: async (businessId: string, page = 1): Promise<ReviewsResponse> => {
+        return fetchAPI<ReviewsResponse>(`/businesses/${businessId}/reviews?page=${page}&limit=5`);
+    },
+
+    getBusinessRating: async (businessId: string): Promise<RatingSummary> => {
+        return fetchAPI<RatingSummary>(`/businesses/${businessId}/rating`);
+    },
 
     // -----------------------------------
     // Auth
@@ -120,6 +140,53 @@ export const api = {
         return res.json();
     },
 
+    createReview: async (
+        token: string,
+        data: { booking_id: string; rating: number; comment?: string }
+    ): Promise<Review> => {
+        const res = await fetch(`${API_URL}/api/v1/client/reviews`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`,
+            },
+            body: JSON.stringify(data),
+        });
+        if (!res.ok) {
+            const err = await res.json().catch(() => ({}));
+            throw new Error(err.detail || "Impossible de publier l'avis");
+        }
+        return res.json();
+    },
+
+    toggleFavorite: async (token: string, businessId: string): Promise<{ favorited: boolean }> => {
+        const res = await fetch(`${API_URL}/api/v1/client/favorites/${businessId}`, {
+            method: 'POST',
+            headers: { 'Authorization': `Bearer ${token}` },
+        });
+        if (!res.ok) {
+            const err = await res.json().catch(() => ({}));
+            throw new Error(err.detail || "Impossible de mettre en favori");
+        }
+        return res.json();
+    },
+
+    getFavorites: async (token: string): Promise<BusinessCard[]> => {
+        const res = await fetch(`${API_URL}/api/v1/client/favorites`, {
+            headers: { 'Authorization': `Bearer ${token}` },
+        });
+        if (!res.ok) throw new Error('Failed to fetch favorites');
+        return res.json();
+    },
+
+    getMyReviews: async (token: string): Promise<Review[]> => {
+        const res = await fetch(`${API_URL}/api/v1/client/reviews`, {
+            headers: { 'Authorization': `Bearer ${token}` },
+        });
+        if (!res.ok) throw new Error('Failed to fetch reviews');
+        return res.json();
+    },
+
     // -----------------------------------
     // PRO — Business
     // -----------------------------------
@@ -138,7 +205,7 @@ export const api = {
             headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
             body: JSON.stringify(data),
         });
-        if (!res.ok) { const e = await res.json(); throw new Error(e.detail || 'Failed to create business'); }
+        if (!res.ok) { const e = await res.json(); throw new Error(detailMsg(e.detail, 'Failed to create business')); }
         return res.json();
     },
 
@@ -148,7 +215,7 @@ export const api = {
             headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
             body: JSON.stringify(data),
         });
-        if (!res.ok) { const e = await res.json(); throw new Error(e.detail || 'Failed to update business'); }
+        if (!res.ok) { const e = await res.json(); throw new Error(detailMsg(e.detail, 'Failed to update business')); }
         return res.json();
     },
 
@@ -170,7 +237,7 @@ export const api = {
             headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
             body: JSON.stringify(data),
         });
-        if (!res.ok) { const e = await res.json(); throw new Error(e.detail || 'Failed to create service'); }
+        if (!res.ok) { const e = await res.json(); throw new Error(detailMsg(e.detail, 'Failed to create service')); }
         return res.json();
     },
 
@@ -180,7 +247,7 @@ export const api = {
             headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
             body: JSON.stringify(data),
         });
-        if (!res.ok) { const e = await res.json(); throw new Error(e.detail || 'Failed to update service'); }
+        if (!res.ok) { const e = await res.json(); throw new Error(detailMsg(e.detail, 'Failed to update service')); }
         return res.json();
     },
 
@@ -189,7 +256,7 @@ export const api = {
             method: 'DELETE',
             headers: { 'Authorization': `Bearer ${token}` },
         });
-        if (!res.ok) { const e = await res.json(); throw new Error(e.detail || 'Failed to delete service'); }
+        if (!res.ok) { const e = await res.json(); throw new Error(detailMsg(e.detail, 'Failed to delete service')); }
     },
 
     // -----------------------------------
@@ -208,9 +275,9 @@ export const api = {
         const res = await fetch(`${API_URL}/api/v1/pro/home-service/fees`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-            body: JSON.stringify(data),
+            body: JSON.stringify({ fees: data }),  // ← le backend attend { fees: [...] }
         });
-        if (!res.ok) { const e = await res.json(); throw new Error(e.detail || 'Failed to update fees'); }
+        if (!res.ok) { const e = await res.json().catch(() => ({})); throw new Error(detailMsg(e.detail, 'Failed to update fees')); }
         return res.json();
     },
 
@@ -230,9 +297,9 @@ export const api = {
         const res = await fetch(`${API_URL}/api/v1/pro/business-hours`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-            body: JSON.stringify(data),
+            body: JSON.stringify({ hours: data }),  // ← le backend attend { hours: [...] }
         });
-        if (!res.ok) { const e = await res.json(); throw new Error(e.detail || 'Failed to update hours'); }
+        if (!res.ok) { const e = await res.json().catch(() => ({})); throw new Error(detailMsg(e.detail, 'Failed to update hours')); }
         return res.json();
     },
 
@@ -251,7 +318,7 @@ export const api = {
         if (res.status === 404) return []; // no business registered yet
         if (!res.ok) {
             const err = await res.json().catch(() => ({}));
-            throw new Error(err.detail || 'Failed to fetch pro bookings');
+            throw new Error(detailMsg(err.detail, 'Failed to fetch pro bookings'));
         }
         return res.json();
     },
@@ -262,7 +329,7 @@ export const api = {
             headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
             body: JSON.stringify({ reason }),
         });
-        if (!res.ok) { const e = await res.json(); throw new Error(e.detail || 'Failed to cancel booking'); }
+        if (!res.ok) { const e = await res.json(); throw new Error(detailMsg(e.detail, 'Failed to cancel booking')); }
         return res.json();
     },
 
@@ -343,6 +410,48 @@ export const api = {
             headers: { 'Authorization': `Bearer ${token}` },
         });
         if (!res.ok) throw new Error('Failed to fetch admin users');
+        return res.json();
+    },
+
+    // -----------------------------------
+    // Profile (GET/PUT /auth/me, POST /auth/change-password)
+    // -----------------------------------
+    getProfile: async (token: string) => {
+        const res = await fetch(`${API_URL}/api/v1/auth/me`, {
+            headers: { 'Authorization': `Bearer ${token}` },
+        });
+        if (!res.ok) throw new Error('Failed to fetch profile');
+        return res.json();
+    },
+
+    updateProfile: async (token: string, data: { first_name?: string; last_name?: string; phone?: string }) => {
+        const res = await fetch(`${API_URL}/api/v1/auth/me`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+            body: JSON.stringify(data),
+        });
+        if (!res.ok) { const e = await res.json().catch(() => ({})); throw new Error(e.detail || 'Failed to update profile'); }
+        return res.json();
+    },
+
+    changePassword: async (token: string, current_password: string, new_password: string): Promise<{ message: string }> => {
+        const res = await fetch(`${API_URL}/api/v1/auth/change-password`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+            body: JSON.stringify({ current_password, new_password }),
+        });
+        if (!res.ok) { const e = await res.json().catch(() => ({})); throw new Error(e.detail || 'Failed to change password'); }
+        return res.json();
+    },
+
+    // -----------------------------------
+    // Notifications
+    // -----------------------------------
+    getNotifications: async (token: string) => {
+        const res = await fetch(`${API_URL}/api/v1/client/notifications`, {
+            headers: { 'Authorization': `Bearer ${token}` },
+        });
+        if (!res.ok) return [];
         return res.json();
     },
 };
