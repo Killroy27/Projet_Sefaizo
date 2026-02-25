@@ -10,7 +10,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { HeartButton } from "@/components/ui/HeartButton";
 import { Star, MapPin, Building2, Home, Heart, Search } from "lucide-react";
 import Link from "next/link";
-import { formatFCFA } from "@/lib/utils/currency";
+import { formatFCFA } from "@/lib/utils";
+
 
 /* ─── Mini card for favorites grid ─── */
 function FavoriteCard({

@@ -3,7 +3,8 @@
 import { Service } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { formatFCFA } from "@/lib/utils/currency";
+import { formatFCFA } from "@/lib/utils";
+
 import { Clock } from "lucide-react";
 import { useRouter } from "next/navigation";
 

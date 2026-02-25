@@ -37,7 +37,8 @@ import {
     Building2,
     Home,
 } from "lucide-react";
-import { formatFCFA } from "@/lib/utils/currency";
+import { formatFCFA } from "@/lib/utils";
+
 
 /* ═══════════════════════════════════════════════════════
    Stepper Component

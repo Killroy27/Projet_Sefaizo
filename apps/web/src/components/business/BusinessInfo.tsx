@@ -1,7 +1,8 @@
 "use client";
 
 import { BusinessDetail } from "@/lib/types";
-import { formatFCFA } from "@/lib/utils/currency";
+import { formatFCFA } from "@/lib/utils";
+
 import { MapPin, Phone, Car, Info, Clock } from "lucide-react";
 
 interface BusinessInfoProps {

@@ -4,10 +4,9 @@ import { useEffect, useState } from "react";
 import { auth } from "@/lib/auth";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Loader2, Users, Building2, CalendarRange, TrendingUp } from "lucide-react";
+import { formatFCFA } from "@/lib/utils";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8013";
-
-const formatFCFA = (v: number) => new Intl.NumberFormat("fr-FR").format(v) + " FCFA";
 
 interface Stats {
     users: { total: number; by_role: Record<string, number> };

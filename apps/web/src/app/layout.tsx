@@ -37,8 +37,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="fr" className={`${inter.variable} h-full`}>
-      <body className="min-h-screen flex flex-col font-[family-name:var(--font-inter)] bg-white text-foreground antialiased">
+    <html lang="fr" className={`${inter.variable} h-full`} suppressHydrationWarning>
+      <body className="min-h-screen flex flex-col font-[family-name:var(--font-inter)] bg-white text-foreground antialiased" suppressHydrationWarning>
         <ConditionalLayout>{children}</ConditionalLayout>
         <Toaster position="top-right" richColors closeButton />
       </body>

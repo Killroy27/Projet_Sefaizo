@@ -8,7 +8,8 @@ import { ProBusiness, ProBooking } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { formatFCFA } from "@/lib/utils/currency";
+import { formatFCFA } from "@/lib/utils";
+
 import { format, isToday, isThisWeek, startOfDay } from "date-fns";
 import { fr } from "date-fns/locale";
 import {

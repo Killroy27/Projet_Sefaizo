@@ -6,6 +6,7 @@ import { fr } from "date-fns/locale";
 import { api } from "@/lib/api";
 import { auth } from "@/lib/auth";
 import { ProBooking } from "@/lib/types";
+import { formatFCFA } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -21,7 +22,6 @@ import {
     X, CheckCircle, Download,
 } from "lucide-react";
 
-const formatFCFA = (v: number) => new Intl.NumberFormat("fr-FR").format(v) + " FCFA";
 
 const PAGE_SIZE = 20;
 

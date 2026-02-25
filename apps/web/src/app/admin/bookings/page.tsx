@@ -12,9 +12,9 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
 import { Loader2, CalendarRange, ChevronLeft, ChevronRight, Home, Store } from "lucide-react";
+import { formatFCFA } from "@/lib/utils";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8013";
-const formatFCFA = (v: number) => new Intl.NumberFormat("fr-FR").format(v) + " FCFA";
 
 const STATUS_BADGE: Record<string, string> = {
     CONFIRMED: "bg-emerald-50 text-emerald-700 border-emerald-200",

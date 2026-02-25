@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { api } from "@/lib/api";
 import { BusinessCard as IBusinessCard } from "@/lib/types";
-import { BusinessCard } from "@/components/BusinessCard";
+import { SearchBusinessCard } from "@/components/search/BusinessCard";
 
 export function FeaturedPros() {
     const [businesses, setBusinesses] = useState<IBusinessCard[]>([]);
@@ -45,7 +45,7 @@ export function FeaturedPros() {
     return (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {businesses.map((biz) => (
-                <BusinessCard key={biz.id} business={biz} />
+                <SearchBusinessCard key={biz.id} business={biz} />
             ))}
         </div>
     );

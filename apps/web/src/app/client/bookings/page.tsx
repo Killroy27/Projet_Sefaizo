@@ -19,7 +19,8 @@ import {
     DialogTrigger,
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
-import { formatFCFA } from "@/lib/utils/currency";
+import { formatFCFA } from "@/lib/utils";
+
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
 import {
@@ -79,8 +80,8 @@ function StarSelector({
                     >
                         <Star
                             className={`w-8 h-8 transition-colors duration-150 ${filled
-                                    ? "text-amber-400 fill-amber-400"
-                                    : "text-gray-200 fill-gray-200"
+                                ? "text-amber-400 fill-amber-400"
+                                : "text-gray-200 fill-gray-200"
                                 }`}
                         />
                     </button>

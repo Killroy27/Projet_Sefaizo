@@ -5,7 +5,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { MapPin, Building2, Home, Star } from "lucide-react";
 import { BusinessCard as IBusinessCard } from "@/lib/types";
-import { formatFCFA } from "@/lib/utils/currency";
+import { formatFCFA } from "@/lib/utils";
+
 import { HeartButton } from "@/components/ui/HeartButton";
 
 interface SearchBusinessCardProps {

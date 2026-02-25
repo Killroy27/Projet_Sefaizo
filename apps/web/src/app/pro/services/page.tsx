@@ -20,6 +20,7 @@ import { toast } from "sonner";
 import {
     Loader2, Plus, Pencil, Trash2, Scissors, Tag, Clock
 } from "lucide-react";
+import { formatFCFA } from "@/lib/utils";
 
 const DURATIONS = [
     { value: "30", label: "30 min" },
@@ -29,8 +30,6 @@ const DURATIONS = [
     { value: "120", label: "2 heures" },
 ];
 
-const formatFCFA = (v: number) =>
-    new Intl.NumberFormat("fr-FR").format(v) + " FCFA";
 
 interface ServiceForm {
     category_id: string;

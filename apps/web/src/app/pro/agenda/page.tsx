@@ -19,6 +19,7 @@ import { toast } from "sonner";
 import {
     Loader2, ChevronLeft, ChevronRight, Calendar, Home, Building2, X
 } from "lucide-react";
+import { formatFCFA } from "@/lib/utils";
 
 // ─── Grid constants ─────────────────────────────────────────────────
 const GRID_START_HOUR = 8;
@@ -28,7 +29,6 @@ const TOTAL_SLOTS = (GRID_END_HOUR - GRID_START_HOUR) * 2;
 
 const WEEK_DAYS_FR = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
 
-const formatFCFA = (v: number) => new Intl.NumberFormat("fr-FR").format(v) + " FCFA";
 
 // ─── Helpers ────────────────────────────────────────────────────────
 function timeToSlot(time: string): number {
