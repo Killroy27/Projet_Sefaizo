@@ -4,13 +4,14 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { auth } from "@/lib/auth";
-import { Loader2, BarChart3, Building2, CalendarRange, Users, LogOut, ShieldCheck } from "lucide-react";
+import { Loader2, BarChart3, Building2, CalendarRange, Users, LogOut, ShieldCheck, User } from "lucide-react";
 
 const NAV = [
     { href: "/admin", label: "Dashboard", icon: BarChart3 },
     { href: "/admin/businesses", label: "Businesses", icon: Building2 },
     { href: "/admin/bookings", label: "Réservations", icon: CalendarRange },
     { href: "/admin/users", label: "Utilisateurs", icon: Users },
+    { href: "/admin/profile", label: "Mon profil", icon: User },
 ];
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {

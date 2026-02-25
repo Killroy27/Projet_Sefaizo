@@ -7,7 +7,7 @@ import { auth } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 import {
     LayoutDashboard, Store, Scissors, Home,
-    Calendar, BookOpen, LogOut, ExternalLink, Loader2,
+    Calendar, BookOpen, LogOut, ExternalLink, Loader2, User,
 } from "lucide-react";
 
 const PRO_NAV = [
@@ -17,6 +17,7 @@ const PRO_NAV = [
     { name: "Domicile", href: "/pro/domicile", icon: Home },
     { name: "Agenda", href: "/pro/agenda", icon: Calendar },
     { name: "Réservations", href: "/pro/bookings", icon: BookOpen },
+    { name: "Mon profil", href: "/pro/profile", icon: User },
 ];
 
 export default function ProLayout({ children }: { children: React.ReactNode }) {
