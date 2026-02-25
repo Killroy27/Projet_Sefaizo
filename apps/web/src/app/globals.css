@@ -1,56 +1,66 @@
 @import "tailwindcss";
-
-/* @plugin "tailwindcss-animate"; */
+@import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
 
+/* ============================================================
+   SEFAIZO Design System — Fresha-inspired premium aesthetic
+   ============================================================
+   Palette: blanc dominant, noir sobre, ombres légères
+   Typographie: Inter (Google Fonts)
+   Valeurs: clarté, espace, professionnalisme
+   ============================================================ */
+
 :root {
-  --background: 0 0% 100%;
-  --foreground: 222.2 84% 4.9%;
-  --card: 0 0% 100%;
-  --card-foreground: 222.2 84% 4.9%;
+  /* ---- Background & Surfaces ---- */
+  --background: 0 0% 100%;           /* #FFFFFF */
+  --foreground: 222 47% 11%;         /* #111827 */
+  --card: 0 0% 100%;                 /* #FFFFFF */
+  --card-foreground: 222 47% 11%;    /* #111827 */
   --popover: 0 0% 100%;
-  --popover-foreground: 222.2 84% 4.9%;
-  /* Fresha Primary */
-  --primary: 218 49% 10%;
-  --primary-foreground: 210 40% 98%;
-  /* Fresha Secondary */
-  --secondary: 340 100% 64%;
-  --secondary-foreground: 222.2 47.4% 11.2%;
-  --muted: 210 40% 96.1%;
-  --muted-foreground: 215.4 16.3% 46.9%;
-  --accent: 210 40% 96.1%;
-  --accent-foreground: 222.2 47.4% 11.2%;
-  --destructive: 0 84.2% 60.2%;
-  --destructive-foreground: 210 40% 98%;
-  --border: 214.3 31.8% 91.4%;
-  --input: 214.3 31.8% 91.4%;
-  --ring: 222.2 84% 4.9%;
-  --radius: 0.5rem;
+  --popover-foreground: 222 47% 11%;
+
+  /* ---- Primary: noir sobre (style Fresha) ---- */
+  --primary: 222 47% 11%;            /* #111827 */
+  --primary-foreground: 210 40% 98%; /* #F8FAFC */
+
+  /* ---- Secondary: surface gris clair ---- */
+  --secondary: 210 20% 98%;          /* #F9FAFB */
+  --secondary-foreground: 222 47% 11%;
+
+  /* ---- Muted ---- */
+  --muted: 210 20% 98%;              /* #F9FAFB */
+  --muted-foreground: 220 9% 46%;    /* #6B7280 */
+
+  /* ---- Accent ---- */
+  --accent: 210 20% 98%;             /* #F9FAFB */
+  --accent-foreground: 222 47% 11%;
+
+  /* ---- Destructive ---- */
+  --destructive: 0 84% 60%;          /* #EF4444 */
+  --destructive-foreground: 0 0% 100%;
+
+  /* ---- Borders & Inputs ---- */
+  --border: 220 13% 91%;             /* #E5E7EB */
+  --input: 220 13% 91%;              /* #E5E7EB */
+  --ring: 222 47% 11%;               /* #111827 */
+
+  /* ---- Radius ---- */
+  --radius: 0.5rem;                  /* 8px base */
+
+  /* ---- SEFAIZO Custom Tokens ---- */
+  --surface: 210 20% 98%;            /* #F9FAFB — surfaces surélevées */
+  --success: 160 84% 39%;            /* #10B981 */
+  --warning: 28 87% 50%;             /* #F59E0B */
+  --info: 213 94% 60%;               /* #3B82F6 */
+
+  /* ---- Ombres ---- */
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
 }
 
-.dark {
-  --background: 222.2 84% 4.9%;
-  --foreground: 210 40% 98%;
-  --card: 222.2 84% 4.9%;
-  --card-foreground: 210 40% 98%;
-  --popover: 222.2 84% 4.9%;
-  --popover-foreground: 210 40% 98%;
-  --primary: 210 40% 98%;
-  --primary-foreground: 222.2 47.4% 11.2%;
-  --secondary: 217.2 32.6% 17.5%;
-  --secondary-foreground: 210 40% 98%;
-  --muted: 217.2 32.6% 17.5%;
-  --muted-foreground: 215 20.2% 65.1%;
-  --accent: 217.2 32.6% 17.5%;
-  --accent-foreground: 210 40% 98%;
-  --destructive: 0 62.8% 30.6%;
-  --destructive-foreground: 210 40% 98%;
-  --border: 217.2 32.6% 17.5%;
-  --input: 217.2 32.6% 17.5%;
-  --ring: 212.7 26.8% 83.9%;
-}
-
+/* ---- Theme bridge for Tailwind 4 + shadcn/ui ---- */
 @theme inline {
   --color-background: hsl(var(--background));
   --color-foreground: hsl(var(--foreground));
@@ -71,23 +81,131 @@
   --color-border: hsl(var(--border));
   --color-input: hsl(var(--input));
   --color-ring: hsl(var(--ring));
-  --color-chart-1: hsl(var(--chart-1));
-  --color-chart-2: hsl(var(--chart-2));
-  --color-chart-3: hsl(var(--chart-3));
-  --color-chart-4: hsl(var(--chart-4));
-  --color-chart-5: hsl(var(--chart-5));
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --color-surface: hsl(var(--surface));
+  --color-success: hsl(var(--success));
+  --color-warning: hsl(var(--warning));
+  --color-info: hsl(var(--info));
+
+  /* Radius scale */
+  --radius-sm: calc(var(--radius) - 2px);   /* 6px */
+  --radius-md: var(--radius);                /* 8px */
+  --radius-lg: calc(var(--radius) + 4px);    /* 12px */
+  --radius-xl: calc(var(--radius) + 8px);    /* 16px */
 }
 
+/* ===================
+   Base Layer
+   =================== */
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
 
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* ---- Typographic scale ---- */
+  h1 {
+    @apply text-4xl font-bold tracking-tight;     /* 36px */
+  }
+  h2 {
+    @apply text-3xl font-semibold tracking-tight;  /* 30px */
+  }
+  h3 {
+    @apply text-2xl font-semibold;                 /* 24px */
+  }
+  h4 {
+    @apply text-xl font-medium;                    /* 20px */
+  }
+  h5 {
+    @apply text-lg font-medium;                    /* 18px */
+  }
+  h6 {
+    @apply text-base font-medium;                  /* 16px */
+  }
+
+  /* ---- Smooth scroll ---- */
+  html {
+    scroll-behavior: smooth;
+  }
+
+  /* ---- Focus ring ---- */
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-ring;
+  }
+}
+
+/* ===================
+   Utility Layer
+   =================== */
+@layer utilities {
+  /* ---- Container ---- */
+  .container {
+    @apply mx-auto w-full max-w-[1280px] px-4 md:px-6 lg:px-8;
+  }
+
+  /* ---- Card elevation ---- */
+  .card-elevated {
+    @apply bg-card rounded-lg border shadow-sm
+           transition-shadow duration-200
+           hover:shadow-md;
+  }
+
+  /* ---- Price formatting ---- */
+  .price {
+    @apply font-semibold tabular-nums;
+  }
+
+  /* ---- Badge variants ---- */
+  .badge-salon {
+    @apply inline-flex items-center px-2.5 py-0.5
+           text-xs font-medium rounded-full
+           bg-primary text-primary-foreground;
+  }
+  .badge-domicile {
+    @apply inline-flex items-center px-2.5 py-0.5
+           text-xs font-medium rounded-full
+           bg-success text-white;
+  }
+  .badge-freelance {
+    @apply inline-flex items-center px-2.5 py-0.5
+           text-xs font-medium rounded-full
+           bg-info text-white;
+  }
+
+  /* ---- Interactive surface ---- */
+  .interactive {
+    @apply transition-all duration-200 cursor-pointer;
+  }
+  .interactive:hover {
+    @apply shadow-md -translate-y-0.5;
+  }
+
+  /* ---- Section spacing ---- */
+  .section {
+    @apply py-12 md:py-16 lg:py-20;
+  }
+  .section-sm {
+    @apply py-8 md:py-10 lg:py-12;
+  }
+
+  /* ---- Text colors shorthand ---- */
+  .text-secondary-content {
+    @apply text-muted-foreground;
+  }
+
+  /* ---- Skeleton loading ---- */
+  .skeleton {
+    @apply animate-pulse rounded-md bg-muted;
+  }
+
+  /* ---- Smooth transitions for all interactive elements ---- */
+  a, button, input, select, textarea,
+  [role="button"] {
+    @apply transition-all duration-200;
   }
 }

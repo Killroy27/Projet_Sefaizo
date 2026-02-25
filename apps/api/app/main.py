@@ -2,7 +2,7 @@
 from fastapi import FastAPI
 from app.core.config import settings
 
-from app.api.routes import auth, public, client
+from app.api.routes import auth, public, client, pro, admin
 from app.db import base  # noqa: F401
 
 app = FastAPI(
@@ -24,6 +24,8 @@ app.add_middleware(
 app.include_router(auth.router, prefix=f"{settings.API_V1_STR}/auth", tags=["auth"])
 app.include_router(public.router, prefix=f"{settings.API_V1_STR}/public", tags=["public"])
 app.include_router(client.router, prefix=f"{settings.API_V1_STR}/client", tags=["client"])
+app.include_router(pro.router, prefix=f"{settings.API_V1_STR}/pro", tags=["Pro"])
+app.include_router(admin.router, prefix=f"{settings.API_V1_STR}/admin", tags=["Admin"])
 
 @app.get("/")
 def root():

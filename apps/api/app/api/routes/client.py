@@ -2,9 +2,11 @@ from typing import Any, List, Optional
 from datetime import datetime, timedelta, timezone
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Body
+from fastapi import APIRouter, Depends, HTTPException, Body, BackgroundTasks
 from sqlalchemy.orm import Session
 from sqlalchemy import select
+
+from app.core.email import queue_email
 
 from app.api import deps
 from app.db.session import get_db
@@ -22,7 +24,8 @@ def create_booking(
     *,
     db: Session = Depends(get_db),
     booking_in: BookingCreate,
-    current_user: User = Depends(deps.get_current_active_user)
+    current_user: User = Depends(deps.get_current_active_user),
+    background_tasks: BackgroundTasks
 ) -> Any:
     """
     Create a new booking.
@@ -112,7 +115,7 @@ def create_booking(
     db.commit()
     db.refresh(booking)
     
-    return BookingResponse(
+    response = BookingResponse(
         id=booking.id,
         business_name=business.name,
         service_name=service.name,
@@ -126,6 +129,38 @@ def create_booking(
         status=booking.status,
         can_cancel=True
     )
+
+    # --- Email: client confirmation + pro notification ---
+    date_str = booking.start_at.strftime("%A %d %B %Y")
+    time_str = booking.start_at.strftime("%H:%M")
+    client_name = f"{current_user.first_name} {current_user.last_name}"
+    email_ctx = {
+        "client_name": client_name,
+        "business_name": business.name,
+        "service_name": service.name,
+        "date": date_str,
+        "time": time_str,
+        "booking_type": booking.booking_type,
+        "commune_name": commune_name,
+        "travel_fee": travel_fee,
+        "total_price": total_price,
+    }
+    queue_email(background_tasks, current_user.email, "Votre rendez-vous est confirmé — SEFAIZO", "booking_confirmation.html", email_ctx)
+
+    # Notify Pro (business owner)
+    pro_owner = db.query(User).filter(User.id == business.owner_user_id).first()
+    if pro_owner:
+        queue_email(background_tasks, pro_owner.email, f"Nouveau RDV — {service.name}", "booking_notification_pro.html", {
+            "client_name": client_name,
+            "service_name": service.name,
+            "date": date_str,
+            "time": time_str,
+            "booking_type": booking.booking_type,
+            "commune_name": commune_name,
+            "total_price": total_price,
+        })
+
+    return response
 
 @router.get("/bookings", response_model=List[BookingResponse])
 def read_bookings(
@@ -178,6 +213,7 @@ def read_bookings(
 def cancel_booking(
     booking_id: UUID,
     cancel_in: BookingCancel,
+    background_tasks: BackgroundTasks,
     db: Session = Depends(get_db),
     current_user: User = Depends(deps.get_current_active_user)
 ) -> Any:
@@ -203,7 +239,7 @@ def cancel_booking(
     db.commit()
     db.refresh(booking)
     
-    return BookingResponse(
+    response = BookingResponse(
         id=booking.id,
         business_name=booking.business.name,
         service_name=booking.service.name,
@@ -217,3 +253,16 @@ def cancel_booking(
         status=booking.status,
         can_cancel=False
     )
+
+    # --- Email: notify Pro that client cancelled ---
+    pro_owner = db.query(User).filter(User.id == booking.business.owner_user_id).first()
+    if pro_owner:
+        queue_email(background_tasks, pro_owner.email, "RDV annulé par le client", "booking_cancelled_by_client.html", {
+            "client_name": f"{current_user.first_name} {current_user.last_name}",
+            "service_name": booking.service.name,
+            "date": booking.start_at.strftime("%A %d %B %Y"),
+            "time": booking.start_at.strftime("%H:%M"),
+            "reason": cancel_in.reason,
+        })
+
+    return response

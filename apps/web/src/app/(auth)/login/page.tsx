@@ -33,8 +33,15 @@ export default function LoginPage() {
             localStorage.setItem(AUTH_TOKEN_KEY, res.access_token);
             localStorage.setItem(USER_INFO_KEY, JSON.stringify(res.user));
 
-            // Redirect
-            router.push(redirectUrl);
+            // Redirect based on role
+            const role = res.user?.role;
+            if (role === "ADMIN") {
+                router.push("/admin");
+            } else if (role === "PRO") {
+                router.push("/pro/dashboard");
+            } else {
+                router.push(redirectUrl === "/" ? "/" : redirectUrl);
+            }
         } catch (err) {
             setError("Email ou mot de passe incorrect.");
         } finally {

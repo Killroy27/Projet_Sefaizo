@@ -17,10 +17,12 @@ export default function RegisterPage() {
     const redirectUrl = searchParams.get("redirect") || "/";
 
     const [formData, setFormData] = useState({
+        first_name: "",
+        last_name: "",
         email: "",
+        phone: "",
         password: "",
-        full_name: "",
-        phone_number: ""
+        role: "CLIENT" as const,
     });
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
@@ -65,15 +67,27 @@ export default function RegisterPage() {
                 </CardHeader>
                 <CardContent>
                     <form onSubmit={handleRegister} className="space-y-4">
-                        <div className="space-y-2">
-                            <Label htmlFor="full_name">Nom complet</Label>
-                            <Input
-                                id="full_name"
-                                placeholder="Jean Kouassi"
-                                value={formData.full_name}
-                                onChange={handleChange}
-                                required
-                            />
+                        <div className="grid grid-cols-2 gap-3">
+                            <div className="space-y-2">
+                                <Label htmlFor="first_name">Prénom</Label>
+                                <Input
+                                    id="first_name"
+                                    placeholder="Jean"
+                                    value={formData.first_name}
+                                    onChange={handleChange}
+                                    required
+                                />
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="last_name">Nom</Label>
+                                <Input
+                                    id="last_name"
+                                    placeholder="Kouassi"
+                                    value={formData.last_name}
+                                    onChange={handleChange}
+                                    required
+                                />
+                            </div>
                         </div>
                         <div className="space-y-2">
                             <Label htmlFor="email">Email</Label>
@@ -87,11 +101,11 @@ export default function RegisterPage() {
                             />
                         </div>
                         <div className="space-y-2">
-                            <Label htmlFor="phone_number">Téléphone</Label>
+                            <Label htmlFor="phone">Téléphone</Label>
                             <Input
-                                id="phone_number"
+                                id="phone"
                                 placeholder="+225 07..."
-                                value={formData.phone_number}
+                                value={formData.phone}
                                 onChange={handleChange}
                                 required
                             />
@@ -123,3 +137,4 @@ export default function RegisterPage() {
         </div>
     );
 }
+

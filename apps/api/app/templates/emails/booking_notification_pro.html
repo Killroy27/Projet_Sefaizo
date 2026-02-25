@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Nouveau rendez-vous</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #f5f5f5;
+            color: #1a1a1a;
+        }
+
+        .wrapper {
+            max-width: 600px;
+            margin: 32px auto;
+            background: #fff;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 24px rgba(0, 0, 0, .08);
+        }
+
+        .header {
+            background: #111827;
+            padding: 32px 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            color: #fff;
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .badge {
+            display: inline-block;
+            background: #10b981;
+            color: #fff;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 4px 12px;
+            border-radius: 100px;
+            margin-top: 10px;
+        }
+
+        .body {
+            padding: 40px;
+        }
+
+        .body h2 {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .body .subtitle {
+            color: #6b7280;
+            font-size: 14px;
+            margin-bottom: 28px;
+        }
+
+        .info-card {
+            background: #f9fafb;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 24px;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+        }
+
+        .info-row .label {
+            font-size: 13px;
+            color: #6b7280;
+        }
+
+        .info-row .value {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .cta {
+            text-align: center;
+            margin: 28px 0 8px;
+        }
+
+        .cta a {
+            display: inline-block;
+            background: #10b981;
+            color: #fff;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+            padding: 14px 32px;
+            border-radius: 10px;
+        }
+
+        .footer {
+            background: #f9fafb;
+            padding: 24px 40px;
+            text-align: center;
+        }
+
+        .footer p {
+            font-size: 12px;
+            color: #9ca3af;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="wrapper">
+        <div class="header">
+            <h1>{{ brand_name }} Pro</h1>
+            <span class="badge">🔔 Nouveau rendez-vous</span>
+        </div>
+        <div class="body">
+            <h2>Félicitations, vous avez un nouveau RDV !</h2>
+            <p class="subtitle">Un client vient de réserver une prestation chez vous.</p>
+            <div class="info-card">
+                <div class="info-row"><span class="label">Client</span><span class="value">{{ client_name }}</span>
+                </div>
+                <div class="info-row"><span class="label">Prestation</span><span class="value">{{ service_name }}</span>
+                </div>
+                <div class="info-row"><span class="label">Date</span><span class="value">{{ date }}</span></div>
+                <div class="info-row"><span class="label">Heure</span><span class="value">{{ time }}</span></div>
+                <div class="info-row"><span class="label">Mode</span><span class="value">{% if booking_type ==
+                        'DOMICILE' %}🏠 {{ commune_name }}{% else %}🏪 En salon{% endif %}</span></div>
+                <div class="info-row"><span class="label">Montant</span><span class="value"
+                        style="color:#10b981;font-size:16px;">{{ total_price | int | string }} FCFA</span></div>
+            </div>
+            <div class="cta">
+                <a href="{{ frontend_url }}/pro/agenda">Voir dans mon agenda</a>
+            </div>
+        </div>
+        <div class="footer">
+            <p>{{ brand_name }} Pro — Tableau de bord professionnel</p>
+        </div>
+    </div>
+</body>
+
+</html>

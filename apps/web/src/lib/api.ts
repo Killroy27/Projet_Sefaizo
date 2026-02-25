@@ -1,4 +1,4 @@
-import { BusinessCard, BusinessDetail, Category, Commune, SearchResponse, Service, AuthResponse, AvailabilitySlot, AvailabilityResponse, BookingRequest } from "./types";
+import { BusinessCard, BusinessDetail, Category, Commune, SearchResponse, Service, AuthResponse, AvailabilitySlot, AvailabilityResponse, BookingRequest, Booking, ProBusiness, ProBooking } from "./types";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8013";
 const BASE_URL = `${API_URL}/api/v1/public`;
@@ -34,12 +34,14 @@ export const api = {
         category_id?: number;
         mode?: 'SALON' | 'DOMICILE';
         page?: number;
+        limit?: number;
     }) => {
         const searchParams = new URLSearchParams();
         if (params.commune_id) searchParams.set("commune_id", params.commune_id.toString());
         if (params.category_id) searchParams.set("category_id", params.category_id.toString());
         if (params.mode) searchParams.set("mode", params.mode);
         if (params.page) searchParams.set("page", params.page.toString());
+        if (params.limit) searchParams.set("limit", params.limit.toString());
 
         return fetchAPI<SearchResponse>(`/search?${searchParams.toString()}`);
     },
@@ -50,14 +52,10 @@ export const api = {
 
     // Auth
     login: async (username: string, password: string): Promise<AuthResponse> => {
-        const formData = new URLSearchParams();
-        formData.append('username', username);
-        formData.append('password', password);
-
-        const res = await fetch(`${API_URL}/api/v1/auth/access-token`, {
+        const res = await fetch(`${API_URL}/api/v1/auth/login`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-            body: formData,
+            body: `username=${encodeURIComponent(username)}&password=${encodeURIComponent(password)}`,
         });
         if (!res.ok) throw new Error('Login failed');
         return res.json();
@@ -91,8 +89,59 @@ export const api = {
         });
         if (!res.ok) {
             const err = await res.json();
-            throw new Error(err.detail || 'Booking failed');
+            let errorMessage = "Booking failed";
+            if (err.detail) {
+                errorMessage = Array.isArray(err.detail)
+                    ? err.detail.map((e: any) => `${e.loc?.slice(-1)}: ${e.msg}`).join(", ")
+                    : err.detail;
+            }
+            throw new Error(errorMessage);
         }
         return res.json();
-    }
+    },
+
+    getBookings: async (token: string, status: string): Promise<Booking[]> => {
+        const res = await fetch(`${API_URL}/api/v1/client/bookings?status=${status}`, {
+            headers: { 'Authorization': `Bearer ${token}` },
+        });
+        if (!res.ok) throw new Error('Failed to fetch bookings');
+        return res.json();
+    },
+
+    cancelBooking: async (token: string, bookingId: string) => {
+        const res = await fetch(`${API_URL}/api/v1/client/bookings/${bookingId}/cancel`, {
+            method: 'POST',
+            headers: { 'Authorization': `Bearer ${token}` },
+        });
+        if (!res.ok) {
+            const err = await res.json();
+            throw new Error(err.detail || 'Annulation impossible');
+        }
+        return res.json();
+    },
+
+    // -----------------------------------
+    // PRO Endpoints
+    // -----------------------------------
+    getProBusiness: async (token: string): Promise<ProBusiness | null> => {
+        const res = await fetch(`${API_URL}/api/v1/pro/business`, {
+            headers: { 'Authorization': `Bearer ${token}` },
+        });
+        if (res.status === 404 || res.status === 403 || res.status === 401) return null;
+        if (!res.ok) throw new Error('Failed to fetch pro business');
+        return res.json();
+    },
+
+    getProBookings: async (token: string, dateFrom?: string, limit?: number): Promise<ProBooking[]> => {
+        const params = new URLSearchParams();
+        if (dateFrom) params.append('date_from', dateFrom);
+        if (limit) params.append('limit', limit.toString());
+
+        const qs = params.toString() ? `?${params.toString()}` : "";
+        const res = await fetch(`${API_URL}/api/v1/pro/bookings${qs}`, {
+            headers: { 'Authorization': `Bearer ${token}` },
+        });
+        if (!res.ok) throw new Error('Failed to fetch pro bookings');
+        return res.json();
+    },
 };
