@@ -5,6 +5,7 @@ import {
     format, startOfWeek, endOfWeek, addWeeks, subWeeks, addDays, isToday, parseISO
 } from "date-fns";
 import { fr } from "date-fns/locale";
+import { api } from "@/lib/api";
 import { auth } from "@/lib/auth";
 import { ProBooking } from "@/lib/types";
 import { Button } from "@/components/ui/button";
@@ -18,8 +19,6 @@ import { toast } from "sonner";
 import {
     Loader2, ChevronLeft, ChevronRight, Calendar, Home, Building2, X
 } from "lucide-react";
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8013";
 
 // ─── Grid constants ─────────────────────────────────────────────────
 const GRID_START_HOUR = 8;
@@ -84,17 +83,12 @@ export default function ProAgendaPage() {
         const dateTo = format(weekEnd, "yyyy-MM-dd");
 
         try {
-            const [bookRes, hoursRes] = await Promise.all([
-                fetch(`${API_URL}/api/v1/pro/bookings?date_from=${dateFrom}&date_to=${dateTo}&limit=100`, {
-                    headers: { Authorization: `Bearer ${token}` },
-                }),
-                fetch(`${API_URL}/api/v1/pro/business-hours`, {
-                    headers: { Authorization: `Bearer ${token}` },
-                }),
+            const [bookingsData, hoursData] = await Promise.all([
+                api.getProBookings(token, dateFrom, 100, dateTo),
+                api.getProHours(token),
             ]);
-
-            if (bookRes.ok) setBookings(await bookRes.json());
-            if (hoursRes.ok) setBusinessHours(await hoursRes.json());
+            setBookings(bookingsData);
+            setBusinessHours(hoursData as any[]);
         } catch (err) {
             console.error(err);
         } finally {
@@ -133,12 +127,7 @@ export default function ProAgendaPage() {
         setCancelling(true);
         const token = auth.getToken()!;
         try {
-            const res = await fetch(`${API_URL}/api/v1/pro/bookings/${selectedBooking.id}/cancel`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-                body: JSON.stringify({ reason: cancelReason }),
-            });
-            if (!res.ok) throw new Error();
+            await api.cancelProBooking(token, selectedBooking.id, cancelReason);
             toast.success("Rendez-vous annulé.");
             setCancelOpen(false);
             setDetailOpen(false);

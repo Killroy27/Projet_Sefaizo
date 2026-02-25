@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
-import { Header } from "@/components/layout/Header";
-import { Footer } from "@/components/layout/Footer";
+import { ConditionalLayout } from "@/components/layout/ConditionalLayout";
 import { Toaster } from "sonner";
 
 const inter = Inter({
@@ -40,16 +39,7 @@ export default function RootLayout({
   return (
     <html lang="fr" className={`${inter.variable} h-full`}>
       <body className="min-h-screen flex flex-col font-[family-name:var(--font-inter)] bg-white text-foreground antialiased">
-        {/* ---- Sticky Header ---- */}
-        <Header />
-
-        {/* ---- Main Content ---- */}
-        <main className="flex-1">
-          {children}
-        </main>
-
-        {/* ---- Footer ---- */}
-        <Footer />
+        <ConditionalLayout>{children}</ConditionalLayout>
         <Toaster position="top-right" richColors closeButton />
       </body>
     </html>

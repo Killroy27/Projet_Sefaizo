@@ -21,8 +21,6 @@ import {
     Loader2, Plus, Pencil, Trash2, Scissors, Tag, Clock
 } from "lucide-react";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8013";
-
 const DURATIONS = [
     { value: "30", label: "30 min" },
     { value: "45", label: "45 min" },
@@ -78,10 +76,8 @@ export default function ProServicesPage() {
             setCategories(cats);
             if (biz) {
                 setBusinessId(biz.id);
-                const res = await fetch(`${API_URL}/api/v1/pro/services`, {
-                    headers: { Authorization: `Bearer ${token}` },
-                });
-                if (res.ok) setServices(await res.json());
+                const services = await api.getProServices(token);
+                setServices(services);
             }
         } catch (err) {
             console.error(err);
@@ -119,7 +115,7 @@ export default function ProServicesPage() {
         const token = auth.getToken()!;
 
         try {
-            const payload: any = {
+            const payload = {
                 category_id: parseInt(form.category_id),
                 name: form.name,
                 description: form.description || undefined,
@@ -128,27 +124,16 @@ export default function ProServicesPage() {
             };
 
             if (editingService) {
-                const res = await fetch(`${API_URL}/api/v1/pro/services/${editingService.id}`, {
-                    method: "PUT",
-                    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-                    body: JSON.stringify(payload),
-                });
-                if (!res.ok) throw new Error((await res.json()).detail || "Erreur modification");
+                await api.updateProService(token, editingService.id, payload);
             } else {
-                payload.business_id = businessId;
-                const res = await fetch(`${API_URL}/api/v1/pro/services`, {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-                    body: JSON.stringify(payload),
-                });
-                if (!res.ok) throw new Error((await res.json()).detail || "Erreur création");
+                await api.createProService(token, payload);
             }
 
             toast.success(editingService ? "Service modifié !" : "Service ajouté !");
             setDialogOpen(false);
             fetchData();
-        } catch (err: any) {
-            toast.error(err.message || "Erreur");
+        } catch (err: unknown) {
+            toast.error(err instanceof Error ? err.message : "Erreur");
         } finally {
             setSaving(false);
         }
@@ -158,12 +143,7 @@ export default function ProServicesPage() {
     const handleToggle = async (svc: ProService) => {
         const token = auth.getToken()!;
         try {
-            const res = await fetch(`${API_URL}/api/v1/pro/services/${svc.id}`, {
-                method: "PUT",
-                headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-                body: JSON.stringify({ is_active: !svc.is_active }),
-            });
-            if (!res.ok) throw new Error();
+            await api.updateProService(token, svc.id, { is_active: !svc.is_active });
             setServices((prev) =>
                 prev.map((s) => (s.id === svc.id ? { ...s, is_active: !svc.is_active } : s))
             );
@@ -183,11 +163,7 @@ export default function ProServicesPage() {
         setDeleting(true);
         const token = auth.getToken()!;
         try {
-            const res = await fetch(`${API_URL}/api/v1/pro/services/${deletingService.id}`, {
-                method: "DELETE",
-                headers: { Authorization: `Bearer ${token}` },
-            });
-            if (!res.ok) throw new Error();
+            await api.deleteProService(token, deletingService.id);
             toast.success("Service supprimé.");
             setDeleteDialogOpen(false);
             fetchData();

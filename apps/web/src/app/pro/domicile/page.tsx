@@ -12,8 +12,6 @@ import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
 import { Loader2, Home, Info, MapPin, Settings } from "lucide-react";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8013";
-
 interface CommuneRow {
     commune_id: number;
     name: string;
@@ -41,13 +39,10 @@ export default function ProDomicilePage() {
 
             if (!biz) { setLoading(false); return; }
 
-            // Fetch existing fees
+            // Fetch existing fees via api.ts
             let existingFees: any[] = [];
             try {
-                const res = await fetch(`${API_URL}/api/v1/pro/home-service/fees`, {
-                    headers: { Authorization: `Bearer ${token}` },
-                });
-                if (res.ok) existingFees = await res.json();
+                existingFees = await api.getProFees(token);
             } catch { }
 
             // Merge communes + existing fees
@@ -82,26 +77,17 @@ export default function ProDomicilePage() {
         const token = auth.getToken()!;
 
         try {
-            const fees = rows.map((r) => ({
-                commune_id: r.commune_id,
-                travel_fee_amount: parseInt(r.travel_fee_amount || "0"),
-                is_served: r.is_served,
-            }));
+            const fees = rows
+                .filter((r) => r.is_served)
+                .map((r) => ({
+                    commune_id: r.commune_id,
+                    travel_fee: parseInt(r.travel_fee_amount || "0"),
+                }));
 
-            const res = await fetch(`${API_URL}/api/v1/pro/home-service/fees`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-                body: JSON.stringify({ business_id: business.id, fees }),
-            });
-
-            if (!res.ok) {
-                const err = await res.json();
-                throw new Error(err.detail || "Erreur lors de l'enregistrement");
-            }
-
+            await api.updateProFees(token, fees);
             toast.success("Frais de déplacement enregistrés !");
-        } catch (err: any) {
-            toast.error(err.message || "Une erreur est survenue.");
+        } catch (err: unknown) {
+            toast.error(err instanceof Error ? err.message : "Une erreur est survenue.");
         } finally {
             setSaving(false);
         }

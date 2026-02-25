@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
-import { format, isToday, isThisWeek, parseISO, isPast } from "date-fns";
+import { format, parseISO, isPast } from "date-fns";
 import { fr } from "date-fns/locale";
+import { api } from "@/lib/api";
 import { auth } from "@/lib/auth";
 import { ProBooking } from "@/lib/types";
 import { Button } from "@/components/ui/button";
@@ -20,10 +21,9 @@ import {
     X, CheckCircle, Download,
 } from "lucide-react";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8013";
-const PAGE_SIZE = 20;
-
 const formatFCFA = (v: number) => new Intl.NumberFormat("fr-FR").format(v) + " FCFA";
+
+const PAGE_SIZE = 20;
 
 type TabKey = "today" | "week" | "all";
 
@@ -93,21 +93,34 @@ export default function ProBookingsPage() {
         const token = auth.getToken();
         if (!token) { setLoading(false); return; }
 
+        // Build date params from tab
+        let dateFrom: string | undefined;
+        let dateTo: string | undefined;
+        if (tab === "today") {
+            dateFrom = dateTo = format(new Date(), "yyyy-MM-dd");
+        } else if (tab === "week") {
+            const now = new Date();
+            const mon = new Date(now);
+            mon.setDate(now.getDate() - ((now.getDay() + 6) % 7));
+            const sun = new Date(mon);
+            sun.setDate(mon.getDate() + 6);
+            dateFrom = format(mon, "yyyy-MM-dd");
+            dateTo = format(sun, "yyyy-MM-dd");
+        } else {
+            dateFrom = dateFrom || undefined;
+            dateTo = dateTo || undefined;
+        }
+
         try {
-            const res = await fetch(`${API_URL}/api/v1/pro/bookings?${buildQuery()}`, {
-                headers: { Authorization: `Bearer ${token}` },
-            });
-            if (res.ok) {
-                const data: ProBooking[] = await res.json();
-                setBookings(data);
-                setTotal(data.length < PAGE_SIZE && page === 1 ? data.length : page * PAGE_SIZE);
-            }
-        } catch (err) {
+            const data = await api.getProBookings(token, dateFrom, PAGE_SIZE);
+            setBookings(data);
+            setTotal(data.length < PAGE_SIZE && page === 1 ? data.length : page * PAGE_SIZE);
+        } catch {
             toast.error("Impossible de charger les réservations.");
         } finally {
             setLoading(false);
         }
-    }, [buildQuery, page]);
+    }, [tab, statusFilter, dateFrom, dateTo, page]);
 
     useEffect(() => { fetchBookings(); }, [fetchBookings]);
 
@@ -120,12 +133,7 @@ export default function ProBookingsPage() {
         setCancelling(true);
         const token = auth.getToken()!;
         try {
-            const res = await fetch(`${API_URL}/api/v1/pro/bookings/${cancelBooking.id}/cancel`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-                body: JSON.stringify({ reason: cancelReason }),
-            });
-            if (!res.ok) throw new Error();
+            await api.cancelProBooking(token, cancelBooking.id, cancelReason);
             toast.success("RDV annulé.");
             setCancelBooking(null);
             setCancelReason("");
@@ -417,12 +425,7 @@ export default function ProBookingsPage() {
                                 setDoneSaving(true);
                                 const token = auth.getToken()!;
                                 try {
-                                    // Note: update the backend endpoint as needed (PATCH status)
-                                    const res = await fetch(`${API_URL}/api/v1/pro/bookings/${doneBooking.id}/done`, {
-                                        method: "POST",
-                                        headers: { Authorization: `Bearer ${token}` },
-                                    });
-                                    if (!res.ok) throw new Error();
+                                    await api.markBookingDone(token, doneBooking.id);
                                     toast.success("RDV marqué comme terminé !");
                                     setDoneBooking(null);
                                     fetchBookings();

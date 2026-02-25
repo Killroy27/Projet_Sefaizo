@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, Query, HTTPException, status, Response, 
 from sqlalchemy.orm import Session
 from sqlalchemy import desc, func
 from typing import List, Any, Optional
-from datetime import datetime
+from datetime import datetime, date
 
 from app.core.email import queue_email
 
@@ -309,8 +309,8 @@ def get_business_hours(
 @router.get("/bookings", response_model=List[BookingProResponse])
 def get_pro_bookings(
     status: Optional[str] = None,
-    date_from: Optional[datetime] = None,
-    date_to: Optional[datetime] = None,
+    date_from: Optional[date] = None,
+    date_to: Optional[date] = None,
     page: int = Query(1, ge=1),
     limit: int = Query(20, ge=1, le=100),
     db: Session = Depends(get_db),

@@ -11,16 +11,18 @@ export interface Category {
     icon_name?: string;
 }
 
+export interface AuthUser {
+    id: string;
+    email: string;
+    role: "CLIENT" | "PRO" | "ADMIN";
+    first_name?: string;
+    last_name?: string;
+}
+
 export interface AuthResponse {
     access_token: string;
     token_type: string;
-    user: {
-        id: string;
-        email: string;
-        role: string;
-        first_name?: string;
-        last_name?: string;
-    }
+    user: AuthUser;
 }
 
 export interface AvailabilitySlot {
@@ -162,4 +164,93 @@ export interface ProBooking {
     status: string;
     cancellation_reason?: string;
     created_at: string;
+}
+
+// -----------------------------------
+// Pro Payload Types
+// -----------------------------------
+export interface ProBusinessCreate {
+    name: string;
+    description?: string;
+    primary_commune_id?: number;
+    address_text?: string;
+    phone?: string;
+    is_salon?: boolean;
+    is_home_service?: boolean;
+}
+
+export type ProBusinessUpdate = Partial<ProBusinessCreate>;
+
+export interface ProServiceCreate {
+    name: string;
+    description?: string;
+    price_amount: number;
+    duration_minutes: number;
+    category_id: number;
+    is_active?: boolean;
+}
+
+export type ProServiceUpdate = Partial<ProServiceCreate>;
+
+export interface ProHomeFee {
+    commune_id: number;
+    travel_fee: number;
+}
+
+export interface ProBusinessHour {
+    day_of_week: number; // 0=Monday … 6=Sunday
+    is_open: boolean;
+    open_time?: string;  // "HH:MM"
+    close_time?: string;
+}
+
+// -----------------------------------
+// Admin Response Types
+// -----------------------------------
+export interface AdminStats {
+    users: { total: number; by_role: Record<string, number> };
+    businesses: { total: number; by_status: Record<string, number> };
+    bookings_this_month: { total: number; by_status: Record<string, number> };
+    revenue_this_month_fcfa: number;
+}
+
+export interface AdminBusiness {
+    id: string;
+    name: string;
+    owner_email: string | null;
+    owner_name: string | null;
+    commune: string | null;
+    status: string;
+    services_count: number;
+    bookings_count: number;
+    created_at: string | null;
+}
+
+export interface AdminBooking {
+    id: string;
+    client_name: string | null;
+    client_email: string | null;
+    business_name: string | null;
+    service_name: string | null;
+    date: string | null;
+    booking_type: string;
+    status: string;
+    total_price_amount: number;
+}
+
+export interface AdminUser {
+    id: string;
+    email: string;
+    first_name: string | null;
+    last_name: string | null;
+    role: string;
+    phone: string | null;
+    created_at: string | null;
+}
+
+export interface AdminListResponse<T> {
+    total: number;
+    page: number;
+    limit: number;
+    items: T[];
 }

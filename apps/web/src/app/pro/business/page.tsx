@@ -16,8 +16,6 @@ import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
 import { Loader2, Clock, Store } from "lucide-react";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8013";
-
 const DAYS = [
     { key: 0, label: "Lundi" },
     { key: 1, label: "Mardi" },
@@ -91,21 +89,16 @@ export default function ProBusinessPage() {
                     setIsSalon(biz.is_salon);
                     setIsHomeService(biz.is_home_service);
 
-                    // Load existing hours
+                    // Load existing hours via api.ts
                     try {
-                        const res = await fetch(`${API_URL}/api/v1/pro/business-hours`, {
-                            headers: { Authorization: `Bearer ${token}` },
+                        const existingHours = await api.getProHours(token);
+                        const merged = DEFAULT_HOURS.map((d, i) => {
+                            const found = existingHours.find((h) => (h as any).day_of_week === i);
+                            return found
+                                ? { enabled: !(found as any).is_closed, start_time: ((found as any).start_time || "08:00").substring(0, 5), end_time: ((found as any).end_time || "19:00").substring(0, 5) }
+                                : d;
                         });
-                        if (res.ok) {
-                            const existingHours = await res.json();
-                            const merged = DEFAULT_HOURS.map((d, i) => {
-                                const found = existingHours.find((h: any) => h.day_of_week === i);
-                                return found
-                                    ? { enabled: !found.is_closed, start_time: found.start_time.substring(0, 5), end_time: found.end_time.substring(0, 5) }
-                                    : d;
-                            });
-                            setHours(merged);
-                        }
+                        setHours(merged);
                     } catch { }
                 }
             } catch (err) {
@@ -146,50 +139,24 @@ export default function ProBusinessPage() {
             let savedBusiness: ProBusiness;
 
             if (isEditMode) {
-                const res = await fetch(`${API_URL}/api/v1/pro/business`, {
-                    method: "PUT",
-                    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-                    body: JSON.stringify(payload),
-                });
-                if (!res.ok) {
-                    const err = await res.json();
-                    throw new Error(err.detail || "Erreur lors de la mise à jour");
-                }
-                savedBusiness = await res.json();
+                savedBusiness = await api.updateProBusiness(token, payload);
             } else {
-                const res = await fetch(`${API_URL}/api/v1/pro/business`, {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-                    body: JSON.stringify(payload),
-                });
-                if (!res.ok) {
-                    const err = await res.json();
-                    throw new Error(err.detail || "Erreur lors de la création");
-                }
-                savedBusiness = await res.json();
+                savedBusiness = await api.createProBusiness(token, payload);
             }
 
-            // Save hours in batch
-            const hoursPayload = {
-                business_id: savedBusiness.id,
-                hours: hours.map((h, i) => ({
-                    day_of_week: i,
-                    start_time: h.start_time,
-                    end_time: h.end_time,
-                    is_closed: !h.enabled,
-                })),
-            };
-
-            await fetch(`${API_URL}/api/v1/pro/business-hours`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-                body: JSON.stringify(hoursPayload),
-            });
+            // Save hours via api.ts
+            const hoursPayload = hours.map((h, i) => ({
+                day_of_week: i,
+                is_open: h.enabled,
+                open_time: h.start_time,
+                close_time: h.end_time,
+            }));
+            await api.updateProHours(token, hoursPayload);
 
             toast.success(isEditMode ? "Fiche mise à jour avec succès !" : "Fiche créée avec succès !");
             router.push("/pro/dashboard");
-        } catch (err: any) {
-            toast.error(err.message || "Une erreur est survenue.");
+        } catch (err: unknown) {
+            toast.error(err instanceof Error ? err.message : "Une erreur est survenue.");
         } finally {
             setSaving(false);
         }
